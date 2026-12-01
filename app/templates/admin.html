@@ -6,16 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>InBalance - Panel de Administración</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
     <style>
       body {
         background-color: #f4f7f6;
         overflow-x: hidden;
       }
 
-      /* Sidebar fija en escritorio */
       .admin-sidebar {
         width: 260px;
         min-height: 100vh;
@@ -100,10 +99,19 @@
         cursor: pointer;
       }
 
-      /* Nivel 3: Modal anidado sobre un modal ya abierto */
-      .modal-level-3 {
+      .modal-nested-3 {
         z-index: 1065 !important;
         background-color: rgba(15, 23, 42, 0.55);
+      }
+
+      .modal-nested-4 {
+        z-index: 1075 !important;
+        background-color: rgba(15, 23, 42, 0.62);
+      }
+
+      .modal-nested-5 {
+        z-index: 1085 !important;
+        background-color: rgba(15, 23, 42, 0.70);
       }
 
       @media (max-width: 991.98px) {
@@ -243,7 +251,6 @@
 
     <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
     <div class="admin-main">
-      <!-- Navbar Móvil -->
       <nav class="navbar bg-white border-bottom d-lg-none px-3">
         <div class="d-flex align-items-center gap-2">
           <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileAdminSidebar">
@@ -254,12 +261,11 @@
         <span class="badge bg-dark">{{ user.username }}</span>
       </nav>
 
-      <div class="container-fluid px-4 px-lg-5 py-4" style="max-width: 1380px;">
+      <div class="container-fluid px-3 ps-lg-3 pe-lg-4 py-4">
 
-        <!-- Alertas -->
         {% if messages %}
           {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'warning' in message.tags %}alert-warning{% elif 'success' in message.tags %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
               {{ message }}
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -271,7 +277,6 @@
           <div>
             <span class="badge bg-dark mb-1">Modo Administrador</span>
             <h3 class="fw-bold mb-1">Panel de Control del Sistema</h3>
-            <p class="text-muted mb-0">Todos los gráficos están enlazados: haz clic en cualquier categoría para filtrar el panel completo o explorar sub-niveles.</p>
           </div>
           <div class="d-flex gap-2 mt-3 mt-md-0">
             <button type="button" class="btn btn-success px-3" data-bs-toggle="modal" data-bs-target="#createUserModal">
@@ -336,46 +341,62 @@
         </div>
 
         <!-- ===================================================================
-             BLOQUE 1: RETENCIÓN Y RIESGO ACADÉMICO
+             BLOQUE 1: RETENCIÓN, RIESGO Y XP (3 GRÁFICOS)
              =================================================================== -->
         <div id="bloque-retencion" class="mb-5">
           <div class="section-divider">
             <div>
-              <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-exclamation text-warning me-2"></i>1. Retención y Estado de Riesgo</h5>
-              <small class="text-muted">Analiza la evolución de registros y filtra todo el tablero por nivel de riesgo estudiantil.</small>
+              <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-exclamation text-warning me-2"></i>1. Retención, Riesgo y Progresión XP</h5>
+              <small class="text-muted">Evolución mensual (3 capas), segmentación por riesgo (hasta 5 capas) y XP acumulado por riesgo.</small>
             </div>
             <span class="badge bg-light text-dark border">Bloque 1 de 2</span>
           </div>
 
           <div class="row g-4">
-            <!-- Gráfico 1: Crecimiento de Usuarios (Cadena de 3 Niveles) -->
-            <div class="col-lg-7">
+            <!-- Gráfico 1: Crecimiento de Usuarios (3 Capas) -->
+            <div class="col-lg-5">
               <div class="card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                   <div>
-                    <h6 class="fw-bold mb-1"><i class="bi bi-graph-up text-primary me-2"></i>Crecimiento de Usuarios</h6>
-                    <small class="text-muted">Evolución acumulada en los últimos 6 meses</small>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-graph-up text-primary me-2"></i>1. Crecimiento de Usuarios</h6>
+                    <small class="text-muted">3 capas: Mes → Recompensas → Estudiantes</small>
                   </div>
-                  <span class="badge bg-primary-subtle text-primary"><i class="bi bi-layers me-1"></i>3 Niveles (Clic en mes)</span>
+                  <span class="badge bg-primary-subtle text-primary"><i class="bi bi-layers me-1"></i>3 Capas</span>
                 </div>
-                <div style="height: 290px; position: relative;">
+                <div style="height: 270px; position: relative;">
                   <canvas id="usersGrowthChart" class="interactive-canvas"></canvas>
                 </div>
               </div>
             </div>
 
-            <!-- Gráfico 2: Distribución de Riesgo (Cross-Filter Maestro + Nivel 2) -->
-            <div class="col-lg-5">
+            <!-- Gráfico 2: Distribución de Riesgo (Hasta 5 Capas + Cross-Filter) -->
+            <div class="col-lg-4">
               <div class="card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                   <div>
-                    <h6 class="fw-bold mb-1"><i class="bi bi-pie-chart text-warning me-2"></i>Distribución de Riesgo</h6>
-                    <small class="text-muted">Clic en un color para filtrar todo el panel</small>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-pie-chart text-warning me-2"></i>2. Distribución de Riesgo</h6>
+                    <small class="text-muted">Filtra el panel · Hasta 5 capas</small>
                   </div>
-                  <span class="badge bg-warning-subtle text-warning-emphasis">Filtro cruzado</span>
+                  <span class="badge bg-warning-subtle text-warning-emphasis"><i class="bi bi-layers me-1"></i>5 Capas</span>
                 </div>
-                <div style="height: 290px; position: relative;">
+                <div style="height: 270px; position: relative;">
                   <canvas id="riskDistributionChart" class="interactive-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico 3: XP Acumulado por Riesgo (Vista directa relacionada) -->
+            <div class="col-lg-3">
+              <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-lightning-charge text-info me-2"></i>3. XP por Riesgo</h6>
+                    <small class="text-muted">XP total del grupo</small>
+                  </div>
+                  <span class="badge bg-info-subtle text-info-emphasis">Vista directa</span>
+                </div>
+                <div style="height: 270px; position: relative;">
+                  <canvas id="xpByRiskChart"></canvas>
                 </div>
               </div>
             </div>
@@ -383,46 +404,62 @@
         </div>
 
         <!-- ===================================================================
-             BLOQUE 2: HÁBITOS DE ESTUDIO VS. GAMIFICACIÓN (CORRELACIÓN DIRECTA)
+             BLOQUE 2: HÁBITOS DE ESTUDIO Y GAMIFICACIÓN (3 GRÁFICOS)
              =================================================================== -->
         <div id="bloque-habitos" class="mb-5">
           <div class="section-divider">
             <div>
-              <h5 class="fw-bold text-dark mb-0"><i class="bi bi-arrow-left-right text-danger me-2"></i>2. Hábitos de Estudio vs. Gamificación</h5>
-              <small class="text-muted">Selecciona un día o una recompensa para cruzar el ritmo de estudio con los canjes de premios.</small>
+              <h5 class="fw-bold text-dark mb-0"><i class="bi bi-arrow-left-right text-danger me-2"></i>2. Hábitos de Estudio y Gamificación</h5>
+              <small class="text-muted">Pomodoros (3 capas), Recompensas (3 capas) y Minutos diarios estudiados.</small>
             </div>
             <span class="badge bg-light text-dark border">Bloque 2 de 2</span>
           </div>
 
           <div class="row g-4">
-            <!-- Gráfico 3: Pomodoros por Día -->
-            <div class="col-lg-6">
+            <!-- Gráfico 4: Pomodoros por Día (3 Capas) -->
+            <div class="col-lg-4">
               <div class="card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                   <div>
-                    <h6 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill text-danger me-2"></i>Pomodoros (Últimos 7 Días)</h6>
-                    <small class="text-muted">Clic en un día para filtrar y ver bloques horarios</small>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-bar-chart-fill text-danger me-2"></i>4. Pomodoros (7 Días)</h6>
+                    <small class="text-muted">3 capas: Día → Duración → Estudiantes</small>
                   </div>
-                  <span class="badge bg-danger-subtle text-danger">Filtro por día</span>
+                  <span class="badge bg-danger-subtle text-danger"><i class="bi bi-layers me-1"></i>3 Capas</span>
                 </div>
-                <div style="height: 290px; position: relative;">
+                <div style="height: 270px; position: relative;">
                   <canvas id="pomodoroChart" class="interactive-canvas"></canvas>
                 </div>
               </div>
             </div>
 
-            <!-- Gráfico 4: Recompensas Canjeadas -->
-            <div class="col-lg-6">
+            <!-- Gráfico 5: Recompensas Canjeadas (3 Capas) -->
+            <div class="col-lg-4">
               <div class="card p-4 h-100">
                 <div class="d-flex justify-content-between align-items-start mb-3">
                   <div>
-                    <h6 class="fw-bold mb-1"><i class="bi bi-trophy-fill text-success me-2"></i>Recompensas Más Canjeadas</h6>
-                    <small class="text-muted">Clic en un premio para ver hábitos de quienes lo usan</small>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-trophy-fill text-success me-2"></i>5. Recompensas Canjeadas</h6>
+                    <small class="text-muted">3 capas: Premio → Meses → Estudiantes</small>
                   </div>
-                  <span class="badge bg-success-subtle text-success">Filtro por premio</span>
+                  <span class="badge bg-success-subtle text-success"><i class="bi bi-layers me-1"></i>3 Capas</span>
                 </div>
-                <div style="height: 290px; position: relative;">
+                <div style="height: 270px; position: relative;">
                   <canvas id="rewardsChart" class="interactive-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Gráfico 6: Minutos de Estudio por Día (Vista directa relacionada) -->
+            <div class="col-lg-4">
+              <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-2"></i>6. Minutos Estudiados (7 Días)</h6>
+                    <small class="text-muted">Tiempo efectivo diario en el segmento</small>
+                  </div>
+                  <span class="badge bg-primary-subtle text-primary">Vista directa</span>
+                </div>
+                <div style="height: 270px; position: relative;">
+                  <canvas id="minutesByDayChart"></canvas>
                 </div>
               </div>
             </div>
@@ -505,7 +542,7 @@
                           {% if u == request.user %}
                             <span class="badge bg-light text-muted border d-flex align-items-center px-2">Sesión actual</span>
                           {% else %}
-                            <form method="POST" action="{% url 'delete_user' u.id %}" onsubmit="return confirm('¿Seguro que deseas eliminar definitivamente a {{ u.username }} de la base de datos?');" class="d-inline">
+                            <form method="POST" action="{% url 'delete_user' u.id %}" onsubmit="return confirm('¿Seguro que deseas eliminar definitivamente a {{ u.username|escapejs }} de la base de datos?');" class="d-inline">
                               {% csrf_token %}
                               <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar usuario">
                                 <i class="bi bi-trash"></i> Eliminar
@@ -530,7 +567,7 @@
       </div>
     </div>
 
-    <!-- MODAL CREAR USUARIO (CREATE) -->
+    <!-- MODAL CREAR USUARIO -->
     <div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
@@ -585,7 +622,7 @@
       </div>
     </div>
 
-    <!-- MODAL EDITAR USUARIO (UPDATE) -->
+    <!-- MODAL EDITAR USUARIO -->
     <div class="modal fade" id="editUserModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
@@ -640,7 +677,7 @@
       </div>
     </div>
 
-    <!-- MODAL USUARIO (INSPECCIÓN INDIVIDUAL) -->
+    <!-- MODAL INSPECCIÓN DE USUARIO -->
     <div class="modal fade" id="userStatsModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
@@ -687,13 +724,13 @@
       </div>
     </div>
 
-    <!-- MODAL NIVEL 2 (A): Desglose Analítico por Mes -->
+    <!-- ==================== CADENA GRÁFICO 1 (3 CAPAS): CRECIMIENTO ==================== -->
     <div class="modal fade" id="monthDetailModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow">
           <div class="modal-header bg-dark text-white">
             <div>
-              <span class="badge bg-primary mb-1">Nivel 2 · Desglose Mensual</span>
+              <span class="badge bg-primary mb-1">Capa 2 de 3 · Desglose Mensual</span>
               <h5 class="modal-title fw-bold" id="mMonthTitle">Actividad del Mes</h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -722,7 +759,7 @@
 
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-steps me-1 text-primary"></i>Recompensas Canjeadas este Mes</h6>
-              <span class="badge bg-info-subtle text-info-emphasis">Haz clic en una barra para Nivel 3</span>
+              <span class="badge bg-info-subtle text-info-emphasis">Clic para Capa 3</span>
             </div>
             <div style="height: 230px; position: relative;">
               <canvas id="monthRewardBreakdownChart" class="interactive-canvas"></canvas>
@@ -732,19 +769,18 @@
       </div>
     </div>
 
-    <!-- MODAL NIVEL 3 (ANIDADO SOBRE NIVEL 2): Usuarios por Recompensa en ese Mes -->
-    <div class="modal fade modal-level-3" id="rewardUsersMonthModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade modal-nested-3" id="rewardUsersMonthModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
           <div class="modal-header bg-primary text-white">
             <div>
-              <span class="badge bg-light text-primary mb-1">Nivel 3 · Sub-Gráfico Anidado</span>
+              <span class="badge bg-light text-primary mb-1">Capa 3 de 3 · Estudiantes del Mes</span>
               <h5 class="modal-title fw-bold" id="mRewardLevel3Title">Detalle de Canjes</h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body p-4">
-            <p class="text-muted small mb-3" id="mRewardLevel3Subtitle">Ranking de estudiantes que canjearon este beneficio en el mes seleccionado.</p>
+            <p class="text-muted small mb-3" id="mRewardLevel3Subtitle"></p>
             <div style="height: 220px; position: relative;">
               <canvas id="rewardUsersChart"></canvas>
             </div>
@@ -753,13 +789,13 @@
       </div>
     </div>
 
-    <!-- MODAL NIVEL 2 (B): Desglose por Grupo de Riesgo -->
+    <!-- ==================== CADENA GRÁFICO 2 (HASTA 5 CAPAS): RIESGO ==================== -->
     <div class="modal fade" id="riskDetailModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow">
           <div class="modal-header bg-warning text-dark">
             <div>
-              <span class="badge bg-dark text-white mb-1">Nivel 2 · Análisis por Riesgo</span>
+              <span class="badge bg-dark text-white mb-1">Capa 2 de 5 · Estudiantes por Riesgo</span>
               <h5 class="modal-title fw-bold" id="mRiskTitle">Estudiantes por Nivel de Riesgo</h5>
             </div>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -779,22 +815,100 @@
                 </div>
               </div>
             </div>
-            <h6 class="fw-bold mb-2">Pomodoros Completados por Estudiante en este Grupo</h6>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">Pomodoros Completados por Estudiante</h6>
+              <span class="badge bg-warning-subtle text-warning-emphasis">Clic en barra → Capa 3</span>
+            </div>
             <div style="height: 240px; position: relative;">
-              <canvas id="riskUsersChart"></canvas>
+              <canvas id="riskUsersChart" class="interactive-canvas"></canvas>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MODAL NIVEL 2 (C): Desglose por Día de la Semana (Duración de bloques) -->
+    <div class="modal fade modal-nested-3" id="riskUserRewardsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-primary text-white">
+            <div>
+              <span class="badge bg-light text-primary mb-1">Capa 3 de 5 · Recompensas del Estudiante</span>
+              <h5 class="modal-title fw-bold" id="mRiskUserRewardsTitle">Recompensas</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <small class="text-muted" id="mRiskUserRewardsSubtitle"></small>
+              <button type="button" class="btn btn-sm btn-outline-primary" onclick="openRiskUserDurations(activeRiskUserId)">
+                Capa 4: Duraciones <i class="bi bi-arrow-right"></i>
+              </button>
+            </div>
+            <div style="height: 220px; position: relative;">
+              <canvas id="riskUserRewardsChart" class="interactive-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade modal-nested-4" id="riskUserDurationsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white">
+            <div>
+              <span class="badge bg-info text-dark mb-1">Capa 4 de 5 · Bloques de Estudio</span>
+              <h5 class="modal-title fw-bold" id="mRiskUserDurationsTitle">Duración de Sesiones</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="d-flex justify-content-around text-center bg-light p-2 rounded-3 border mb-3">
+              <div>
+                <span class="text-muted small d-block">Sesiones</span>
+                <strong class="fs-6 text-primary" id="mRiskUserTotalSessions">0</strong>
+              </div>
+              <div>
+                <span class="text-muted small d-block">Horas Acumuladas</span>
+                <strong class="fs-6 text-success" id="mRiskUserTotalHours">0h</strong>
+              </div>
+            </div>
+            <small class="text-muted d-block mb-2">Haz clic en una duración para ver la Capa 5:</small>
+            <div style="height: 220px; position: relative;">
+              <canvas id="riskUserDurationsChart" class="interactive-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade modal-nested-5" id="riskUserSessionsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-success text-white">
+            <div>
+              <span class="badge bg-light text-success mb-1">Capa 5 de 5 · Detalle por Sesión</span>
+              <h5 class="modal-title fw-bold" id="mRiskUserSessionsTitle">Cronología de Sesiones</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3" id="mRiskUserSessionsSubtitle"></p>
+            <div style="height: 220px; position: relative;">
+              <canvas id="riskUserSessionsChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CADENA GRÁFICO 4 (3 CAPAS): POMODOROS POR DÍA ==================== -->
     <div class="modal fade" id="dayDetailModal" tabindex="-1" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow">
           <div class="modal-header bg-danger text-white">
             <div>
-              <span class="badge bg-dark mb-1">Nivel 2 · Desglose Diario</span>
+              <span class="badge bg-dark mb-1">Capa 2 de 3 · Duración en el Día</span>
               <h5 class="modal-title fw-bold" id="mDayTitle">Sesiones del Día</h5>
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -810,29 +924,98 @@
                 <strong class="fs-5 text-dark" id="mDayHours">0h</strong>
               </div>
             </div>
-            <h6 class="fw-bold mb-2 text-center">Distribución por Duración de Bloque</h6>
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 class="fw-bold mb-0">Distribución por Duración</h6>
+              <span class="badge bg-danger-subtle text-danger">Clic → Capa 3</span>
+            </div>
             <div style="height: 220px; position: relative;">
-              <canvas id="dayDurationChart"></canvas>
+              <canvas id="dayDurationChart" class="interactive-canvas"></canvas>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Contenedor oculto con datos de la base de datos pasados a JS -->
-    <div id="chart-data" 
+    <div class="modal fade modal-nested-3" id="dayDurationUsersModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-dark text-white">
+            <div>
+              <span class="badge bg-danger mb-1">Capa 3 de 3 · Estudiantes por Bloque</span>
+              <h5 class="modal-title fw-bold" id="mDayDurationUsersTitle">Estudiantes Activos</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3" id="mDayDurationUsersSubtitle"></p>
+            <div style="height: 220px; position: relative;">
+              <canvas id="dayDurationUsersChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CADENA GRÁFICO 5 (3 CAPAS): RECOMPENSAS ==================== -->
+    <div class="modal fade" id="rewardMonthsModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header bg-success text-white">
+            <div>
+              <span class="badge bg-light text-success mb-1">Capa 2 de 3 · Tendencia Mensual (6 Meses)</span>
+              <h5 class="modal-title fw-bold" id="mRewardMonthsTitle">Evolución de Recompensa</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small" id="mRewardMonthsSubtitle"></span>
+              <span class="badge bg-success-subtle text-success">Clic en mes → Capa 3</span>
+            </div>
+            <div style="height: 230px; position: relative;">
+              <canvas id="rewardMonthsChart" class="interactive-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade modal-nested-3" id="rewardMonthUsersModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+          <div class="modal-header bg-primary text-white">
+            <div>
+              <span class="badge bg-light text-primary mb-1">Capa 3 de 3 · Estudiantes del Mes</span>
+              <h5 class="modal-title fw-bold" id="mRewardMonthUsersTitle">Estudiantes</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3" id="mRewardMonthUsersSubtitle"></p>
+            <div style="height: 220px; position: relative;">
+              <canvas id="rewardMonthUsersChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor oculto con datos iniciales -->
+    <div id="chart-data"
          data-growth-labels='{{ growth_labels_json|safe }}'
          data-growth-counts='{{ growth_data_json|safe }}'
          data-month-tokens='{{ month_tokens_json|safe }}'
          data-risk-low='{{ risk_low }}'
          data-risk-med='{{ risk_med }}'
          data-risk-high='{{ risk_high }}'
+         data-xp-by-risk='{{ xp_by_risk_json|safe }}'
          data-pomos='{{ pomos_data_json|safe }}'
+         data-minutes-by-day='{{ minutes_by_day_json|safe }}'
          data-rewards='{{ rewards_data_json|safe }}'
          class="d-none">
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 
     <script>
         function getCsrfToken() {
@@ -868,21 +1051,49 @@
         const riskLow = parseInt(chartElement.dataset.riskLow, 10) || 0;
         const riskMed = parseInt(chartElement.dataset.riskMed, 10) || 0;
         const riskHigh = parseInt(chartElement.dataset.riskHigh, 10) || 0;
+        const xpByRiskInit = JSON.parse(chartElement.dataset.xpByRisk || '[0,0,0]');
         const pomoDays = JSON.parse(chartElement.dataset.pomos || '[]');
+        const minutesByDayInit = JSON.parse(chartElement.dataset.minutesByDay || '[0,0,0,0,0,0,0]');
         const rewardsData = JSON.parse(chartElement.dataset.rewards || '[]');
 
         const userModal = new bootstrap.Modal(document.getElementById('userStatsModal'));
+        const editUserModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+
         const monthModal = new bootstrap.Modal(document.getElementById('monthDetailModal'));
         const rewardLevel3Modal = new bootstrap.Modal(document.getElementById('rewardUsersMonthModal'));
+
         const riskModal = new bootstrap.Modal(document.getElementById('riskDetailModal'));
+        const riskUserRewardsModal = new bootstrap.Modal(document.getElementById('riskUserRewardsModal'));
+        const riskUserDurationsModal = new bootstrap.Modal(document.getElementById('riskUserDurationsModal'));
+        const riskUserSessionsModal = new bootstrap.Modal(document.getElementById('riskUserSessionsModal'));
+
         const dayModal = new bootstrap.Modal(document.getElementById('dayDetailModal'));
-        const editUserModal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        const dayDurationUsersModal = new bootstrap.Modal(document.getElementById('dayDurationUsersModal'));
+
+        const rewardMonthsModal = new bootstrap.Modal(document.getElementById('rewardMonthsModal'));
+        const rewardMonthUsersModal = new bootstrap.Modal(document.getElementById('rewardMonthUsersModal'));
 
         let monthChartInstance = null;
         let level3ChartInstance = null;
+
         let riskChartInstance = null;
+        let riskUserRewardsChartInstance = null;
+        let riskUserDurationsChartInstance = null;
+        let riskUserSessionsChartInstance = null;
+
         let dayChartInstance = null;
+        let dayDurationUsersChartInstance = null;
+
+        let rewardMonthsChartInstance = null;
+        let rewardMonthUsersChartInstance = null;
+
         let activeMonthToken = null;
+        let activeRiskUserIds = [];
+        let activeRiskUserId = null;
+        let activeDayIndex = 0;
+        let activeDayDurations = [];
+        let activeRewardIndex = 0;
+        let activeRewardMonthTokens = [];
 
         function openEditUserModal(btn) {
             const id = btn.dataset.id;
@@ -896,31 +1107,29 @@
             editUserModal.show();
         }
 
-        // Instancias principales (para poder actualizarlas con Cross-Filtering)
+        // ==================== 6 GRÁFICOS PRINCIPALES ====================
+        // 1. Crecimiento de Usuarios (3 capas)
         const usersChartInstance = new Chart(document.getElementById('usersGrowthChart').getContext('2d'), {
             type: 'line',
             data: {
                 labels: growthLabels,
                 datasets: [{
-                    label: 'Usuarios Registrados en BD',
+                    label: 'Usuarios Registrados',
                     data: growthCounts,
                     borderColor: '#0d6efd',
                     backgroundColor: 'rgba(13, 110, 253, 0.1)',
                     borderWidth: 3,
                     fill: true,
                     tension: 0.25,
-                    pointRadius: 6,
-                    pointHoverRadius: 9,
+                    pointRadius: 5,
                     pointBackgroundColor: '#0d6efd'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
-                },
-                onClick: (e, elements) => {
+                scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                onClick: (_e, elements) => {
                     if (elements.length > 0) {
                         const index = elements[0].index;
                         openMonthDrilldown(monthTokens[index], growthLabels[index]);
@@ -929,6 +1138,7 @@
             }
         });
 
+        // 2. Distribución de Riesgo (hasta 5 capas + Cross-Filter)
         const totalRiskInit = riskLow + riskMed + riskHigh;
         const riskChartMain = new Chart(document.getElementById('riskDistributionChart').getContext('2d'), {
             type: 'doughnut',
@@ -942,7 +1152,7 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                onClick: (e, elements) => {
+                onClick: (_e, elements) => {
                     if (elements.length > 0) {
                         const idx = elements[0].index;
                         const riskKeys = ['low', 'medium', 'high'];
@@ -952,12 +1162,33 @@
             }
         });
 
+        // 3. XP por Riesgo (sin subniveles; sincronizado por cross-filter)
+        const xpByRiskChart = new Chart(document.getElementById('xpByRiskChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: ['Bajo', 'Medio', 'Alto'],
+                datasets: [{
+                    label: 'XP Total',
+                    data: xpByRiskInit,
+                    backgroundColor: ['#198754', '#ffc107', '#dc3545'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } }
+            }
+        });
+
+        // 4. Pomodoros (3 capas + Cross-Filter)
         const pomoChartMain = new Chart(document.getElementById('pomodoroChart').getContext('2d'), {
             type: 'bar',
             data: {
                 labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
                 datasets: [{
-                    label: 'Pomodoros Completados',
+                    label: 'Pomodoros',
                     data: pomoDays,
                     backgroundColor: '#dc3545',
                     borderRadius: 6
@@ -966,10 +1197,9 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
-                },
-                onClick: (e, elements) => {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                onClick: (_e, elements) => {
                     if (elements.length > 0) {
                         const idx = elements[0].index;
                         applyCrossFilter('day', String(idx), () => openDayDrilldown(idx));
@@ -978,12 +1208,13 @@
             }
         });
 
+        // 5. Recompensas Canjeadas (3 capas + Cross-Filter)
         const rewardsChartMain = new Chart(document.getElementById('rewardsChart').getContext('2d'), {
             type: 'bar',
             data: {
-                labels: ['Pausas Activas', 'Descarga de Apuntes', 'Puntos Extra', 'Horario Libre'],
+                labels: ['Pausas', 'Apuntes', 'Puntos', 'Libre'],
                 datasets: [{
-                    label: 'Canjes Totales',
+                    label: 'Canjes',
                     data: rewardsData,
                     backgroundColor: '#198754',
                     borderRadius: 6
@@ -992,30 +1223,55 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
-                },
-                onClick: (e, elements) => {
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                onClick: (_e, elements) => {
                     if (elements.length > 0) {
+                        const idx = elements[0].index;
                         const rewardKeys = ['pausas', 'apuntes', 'puntos', 'libre'];
-                        applyCrossFilter('reward', rewardKeys[elements[0].index], null);
+                        applyCrossFilter('reward', rewardKeys[idx], () => openRewardMonthsDrilldown(idx));
                     }
                 }
             }
         });
 
-        // FUNCIÓN DE CROSS-FILTERING GLOBAL (SINCRONIZA TODOS LOS GRÁFICOS)
+        // 6. Minutos Estudiados por Día (sin subniveles; sincronizado por cross-filter)
+        const minutesByDayChart = new Chart(document.getElementById('minutesByDayChart').getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                datasets: [{
+                    label: 'Minutos',
+                    data: minutesByDayInit,
+                    borderColor: '#6f42c1',
+                    backgroundColor: 'rgba(111, 66, 193, 0.12)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.25,
+                    pointRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } }
+            }
+        });
+
+        // ==================== CROSS-FILTERING GLOBAL ====================
         function applyCrossFilter(type, value, detailCallback) {
-            fetchWithCsrf(`/api/cross-filter/?type=${type}&value=${value}`)
-                .then(res => res.json())
+            fetchWithCsrf(`/api/cross-filter/?type=${encodeURIComponent(type)}&value=${encodeURIComponent(value)}`)
+                .then(res => {
+                    if (!res.ok) throw new Error('Error al filtrar');
+                    return res.json();
+                })
                 .then(data => {
-                    // 1. Actualizar KPIs superiores
                     document.getElementById('kpiTotalUsers').innerText = data.total_users;
                     document.getElementById('kpiRiskHigh').innerText = `${data.risk_high} Usuarios`;
                     document.getElementById('kpiTotalPomos').innerText = data.total_pomodoros;
                     document.getElementById('kpiTotalRewards').innerText = data.total_rewards;
 
-                    // 2. Actualizar etiqueta de estado y botones
                     const badge = document.getElementById('activeFilterBadge');
                     const resetBtn = document.getElementById('resetFilterBtn');
                     const detailBtn = document.getElementById('openDetailContextBtn');
@@ -1031,12 +1287,12 @@
                         if (detailCallback) {
                             detailBtn.classList.remove('d-none');
                             detailBtn.onclick = detailCallback;
+                            detailCallback();
                         } else {
                             detailBtn.classList.add('d-none');
                         }
                     }
 
-                    // 3. Actualizar todos los gráficos en vivo
                     usersChartInstance.data.labels = data.growth_labels;
                     usersChartInstance.data.datasets[0].data = data.growth_counts;
                     usersChartInstance.update();
@@ -1045,25 +1301,35 @@
                     riskChartMain.data.datasets[0].data = sumR > 0 ? [data.risk_low, data.risk_med, data.risk_high] : [1, 0, 0];
                     riskChartMain.update();
 
+                    xpByRiskChart.data.datasets[0].data = data.xp_by_risk;
+                    xpByRiskChart.update();
+
                     pomoChartMain.data.datasets[0].data = data.pomo_counts_by_day;
                     pomoChartMain.update();
 
                     rewardsChartMain.data.datasets[0].data = data.rewards_data;
                     rewardsChartMain.update();
-                });
+
+                    minutesByDayChart.data.datasets[0].data = data.minutes_by_day;
+                    minutesByDayChart.update();
+                })
+                .catch(() => {});
         }
 
-        // Inspección de Usuario
+        // ==================== INSPECCIÓN INDIVIDUAL DE USUARIO ====================
         function inspectUser(userId) {
             fetchWithCsrf(`/api/user-stats/${userId}/`)
-                .then(res => res.json())
+                .then(res => {
+                    if (!res.ok) throw new Error('Error');
+                    return res.json();
+                })
                 .then(data => {
                     document.getElementById('mUserName').innerText = data.username;
                     document.getElementById('mUserEmail').innerText = data.email;
                     document.getElementById('mUserRole').innerHTML = `<span class="badge bg-secondary">${data.role}</span>`;
-                    
-                    const riskBadge = data.risk_level === 'high' 
-                        ? '<span class="badge bg-danger">Alto Riesgo</span>' 
+
+                    const riskBadge = data.risk_level === 'high'
+                        ? '<span class="badge bg-danger">Alto Riesgo</span>'
                         : (data.risk_level === 'medium' ? '<span class="badge bg-warning text-dark">Riesgo Medio</span>' : '<span class="badge bg-success">Bajo Riesgo</span>');
                     document.getElementById('mUserRisk').innerHTML = riskBadge;
 
@@ -1084,13 +1350,14 @@
                     }
 
                     userModal.show();
-                });
+                })
+                .catch(() => {});
         }
 
-        // NIVEL 2 (A): Modal Mensual -> NIVEL 3
+        // ==================== CADENA 1 (3 CAPAS): CRECIMIENTO ====================
         function openMonthDrilldown(token, label) {
             activeMonthToken = token;
-            fetchWithCsrf(`/api/month-activity/?token=${token}&label=${label}`)
+            fetchWithCsrf(`/api/month-activity/?token=${encodeURIComponent(token)}&label=${encodeURIComponent(label)}`)
                 .then(res => res.json())
                 .then(data => {
                     document.getElementById('mMonthTitle').innerText = `Actividad Registrada: ${data.month_label}`;
@@ -1099,9 +1366,7 @@
                     document.getElementById('mMonthRewards').innerText = data.total_rewards;
 
                     const ctxModal = document.getElementById('monthRewardBreakdownChart').getContext('2d');
-                    if (monthChartInstance) {
-                        monthChartInstance.destroy();
-                    }
+                    if (monthChartInstance) monthChartInstance.destroy();
 
                     const totalMonthRewards = data.reward_breakdown.reduce((a, b) => a + b, 0);
 
@@ -1110,7 +1375,7 @@
                         data: {
                             labels: ['Pausas Activas', 'Descarga de Apuntes', 'Puntos Extra', 'Horario Libre'],
                             datasets: [{
-                                label: 'Canjes en este Mes (Clic para ver usuarios)',
+                                label: 'Canjes en este Mes (Clic para Capa 3)',
                                 data: data.reward_breakdown,
                                 backgroundColor: ['#0d6efd', '#20c997', '#ffc107', '#6f42c1'],
                                 borderRadius: 6
@@ -1126,13 +1391,10 @@
                                     color: '#6c757d'
                                 }
                             },
-                            scales: {
-                                y: { beginAtZero: true, suggestedMax: 4, ticks: { stepSize: 1, precision: 0 } }
-                            },
-                            onClick: (e, elements) => {
+                            scales: { y: { beginAtZero: true, suggestedMax: 4, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                            onClick: (_e, elements) => {
                                 if (elements.length > 0) {
-                                    const rewardIdx = elements[0].index;
-                                    openMonthRewardLevel3(activeMonthToken, rewardIdx);
+                                    openMonthRewardLevel3(activeMonthToken, elements[0].index);
                                 }
                             }
                         }
@@ -1142,9 +1404,8 @@
                 });
         }
 
-        // NIVEL 3: Sub-gráfico anidado sobre el Modal Mensual
         function openMonthRewardLevel3(token, rewardIndex) {
-            fetchWithCsrf(`/api/month-reward-detail/?token=${token}&reward_index=${rewardIndex}`)
+            fetchWithCsrf(`/api/month-reward-detail/?token=${encodeURIComponent(token)}&reward_index=${rewardIndex}`)
                 .then(res => res.json())
                 .then(data => {
                     document.getElementById('mRewardLevel3Title').innerText = `${data.reward_name} (${data.month_token})`;
@@ -1154,9 +1415,7 @@
                             : 'Ningún estudiante canjeó esta recompensa en este mes.';
 
                     const ctxLevel3 = document.getElementById('rewardUsersChart').getContext('2d');
-                    if (level3ChartInstance) {
-                        level3ChartInstance.destroy();
-                    }
+                    if (level3ChartInstance) level3ChartInstance.destroy();
 
                     level3ChartInstance = new Chart(ctxLevel3, {
                         type: 'bar',
@@ -1173,9 +1432,7 @@
                             indexAxis: 'y',
                             responsive: true,
                             maintainAspectRatio: false,
-                            scales: {
-                                x: { beginAtZero: true, suggestedMax: 3, ticks: { stepSize: 1, precision: 0 } }
-                            }
+                            scales: { x: { beginAtZero: true, suggestedMax: 3, ticks: { precision: 0, maxTicksLimit: 6 } } }
                         }
                     });
 
@@ -1183,29 +1440,28 @@
                 });
         }
 
-        // NIVEL 2 (B): Desglose por Grupo de Riesgo
+        // ==================== CADENA 2 (HASTA 5 CAPAS): RIESGO ====================
         function openRiskDrilldown(riskIndex) {
             fetchWithCsrf(`/api/risk-detail/?risk_index=${riskIndex}`)
                 .then(res => res.json())
                 .then(data => {
+                    activeRiskUserIds = data.user_ids || [];
                     document.getElementById('mRiskTitle').innerText = `Grupo: ${data.risk_name}`;
                     document.getElementById('mRiskUserCount').innerText = data.user_count;
                     document.getElementById('mRiskAvgXP').innerText = `${data.avg_xp} XP`;
 
                     const ctxRiskModal = document.getElementById('riskUsersChart').getContext('2d');
-                    if (riskChartInstance) {
-                        riskChartInstance.destroy();
-                    }
+                    if (riskChartInstance) riskChartInstance.destroy();
 
                     const colorMap = { low: '#198754', medium: '#ffc107', high: '#dc3545' };
 
                     riskChartInstance = new Chart(ctxRiskModal, {
                         type: 'bar',
                         data: {
-                            labels: data.labels,
+                            labels: data.labels.length > 0 ? data.labels : ['Sin estudiantes'],
                             datasets: [{
-                                label: 'Pomodoros Totales',
-                                data: data.pomo_counts,
+                                label: 'Pomodoros Totales (Clic para Capa 3)',
+                                data: data.pomo_counts.length > 0 ? data.pomo_counts : [0],
                                 backgroundColor: colorMap[data.risk_key] || '#0d6efd',
                                 borderRadius: 6
                             }]
@@ -1213,8 +1469,11 @@
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            scales: {
-                                y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                            onClick: (_e, elements) => {
+                                if (elements.length > 0 && activeRiskUserIds[elements[0].index]) {
+                                    openRiskUserRewards(activeRiskUserIds[elements[0].index]);
+                                }
                             }
                         }
                     });
@@ -1223,19 +1482,130 @@
                 });
         }
 
-        // NIVEL 2 (C): Desglose por Día de la Semana
+        function openRiskUserRewards(userId) {
+            activeRiskUserId = userId;
+            fetchWithCsrf(`/api/risk-user-rewards/?user_id=${userId}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('mRiskUserRewardsTitle').innerText = `${data.username} · Recompensas`;
+                    document.getElementById('mRiskUserRewardsSubtitle').innerText =
+                        `XP actual: ${data.xp} XP · Canjes totales: ${data.total_rewards}`;
+
+                    const ctx = document.getElementById('riskUserRewardsChart').getContext('2d');
+                    if (riskUserRewardsChartInstance) riskUserRewardsChartInstance.destroy();
+
+                    riskUserRewardsChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: 'Canjes del Estudiante',
+                                data: data.counts,
+                                backgroundColor: ['#0d6efd', '#20c997', '#ffc107', '#6f42c1'],
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                            onClick: () => openRiskUserDurations(activeRiskUserId)
+                        }
+                    });
+
+                    riskUserRewardsModal.show();
+                });
+        }
+
+        function openRiskUserDurations(userId) {
+            activeRiskUserId = userId;
+            fetchWithCsrf(`/api/risk-user-durations/?user_id=${userId}`)
+                .then(res => res.json())
+                .then(data => {
+                    activeDayDurations = data.labels || [];
+                    document.getElementById('mRiskUserDurationsTitle').innerText = `${data.username} · Duración de Bloques`;
+                    document.getElementById('mRiskUserTotalSessions').innerText = data.total_sessions;
+                    document.getElementById('mRiskUserTotalHours').innerText = `${data.total_hours}h`;
+
+                    const ctx = document.getElementById('riskUserDurationsChart').getContext('2d');
+                    if (riskUserDurationsChartInstance) riskUserDurationsChartInstance.destroy();
+
+                    riskUserDurationsChartInstance = new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: data.labels.length > 0 ? data.labels : ['Sin sesiones'],
+                            datasets: [{
+                                data: data.counts.length > 0 ? data.counts : [1],
+                                backgroundColor: data.counts.length > 0
+                                    ? ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1']
+                                    : ['#e9ecef']
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            onClick: (_e, elements) => {
+                                const chosenLabel = elements.length > 0 ? activeDayDurations[elements[0].index] : '';
+                                openRiskUserSessions(activeRiskUserId, chosenLabel || '');
+                            }
+                        }
+                    });
+
+                    riskUserDurationsModal.show();
+                });
+        }
+
+        function openRiskUserSessions(userId, durationLabel) {
+            const url = `/api/risk-user-sessions/?user_id=${userId}&duration_label=${encodeURIComponent(durationLabel || '')}`;
+            fetchWithCsrf(url)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('mRiskUserSessionsTitle').innerText = `${data.username} · Sesiones Detalladas`;
+                    document.getElementById('mRiskUserSessionsSubtitle').innerText =
+                        `Filtro: ${data.duration_filter} · Mostrando ${data.sessions_count} sesión(es) recientes`;
+
+                    const ctx = document.getElementById('riskUserSessionsChart').getContext('2d');
+                    if (riskUserSessionsChartInstance) riskUserSessionsChartInstance.destroy();
+
+                    riskUserSessionsChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels.length > 0 ? data.labels : ['Sin datos'],
+                            datasets: [{
+                                label: 'Duración (minutos)',
+                                data: data.minutes.length > 0 ? data.minutes : [0],
+                                borderColor: '#198754',
+                                backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.25,
+                                pointRadius: 5
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } }
+                        }
+                    });
+
+                    riskUserSessionsModal.show();
+                });
+        }
+
+        // ==================== CADENA 4 (3 CAPAS): POMODOROS POR DÍA ====================
         function openDayDrilldown(dayIndex) {
+            activeDayIndex = dayIndex;
             fetchWithCsrf(`/api/day-pomo-detail/?day_index=${dayIndex}`)
                 .then(res => res.json())
                 .then(data => {
+                    activeDayDurations = data.labels || [];
                     document.getElementById('mDayTitle').innerText = `Actividad del ${data.day_name}`;
                     document.getElementById('mDaySessions').innerText = data.total_sessions;
                     document.getElementById('mDayHours').innerText = `${data.total_hours}h`;
 
                     const ctxDayModal = document.getElementById('dayDurationChart').getContext('2d');
-                    if (dayChartInstance) {
-                        dayChartInstance.destroy();
-                    }
+                    if (dayChartInstance) dayChartInstance.destroy();
 
                     dayChartInstance = new Chart(ctxDayModal, {
                         type: 'doughnut',
@@ -1250,11 +1620,131 @@
                         },
                         options: {
                             responsive: true,
-                            maintainAspectRatio: false
+                            maintainAspectRatio: false,
+                            onClick: (_e, elements) => {
+                                if (elements.length > 0 && activeDayDurations[elements[0].index]) {
+                                    openDayDurationUsers(activeDayIndex, activeDayDurations[elements[0].index]);
+                                }
+                            }
                         }
                     });
 
                     dayModal.show();
+                });
+        }
+
+        function openDayDurationUsers(dayIndex, durationLabel) {
+            fetchWithCsrf(`/api/day-duration-users/?day_index=${dayIndex}&duration_label=${encodeURIComponent(durationLabel)}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('mDayDurationUsersTitle').innerText = `${data.day_name} · Bloques de ${data.duration_label}`;
+                    document.getElementById('mDayDurationUsersSubtitle').innerText =
+                        `Total de ${data.total_sessions} sesión(es) completadas por estudiante:`;
+
+                    const ctx = document.getElementById('dayDurationUsersChart').getContext('2d');
+                    if (dayDurationUsersChartInstance) dayDurationUsersChartInstance.destroy();
+
+                    dayDurationUsersChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.labels.length > 0 ? data.labels : ['Sin registros'],
+                            datasets: [{
+                                label: 'Sesiones Completadas',
+                                data: data.counts.length > 0 ? data.counts : [0],
+                                backgroundColor: '#dc3545',
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { x: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } }
+                        }
+                    });
+
+                    dayDurationUsersModal.show();
+                });
+        }
+
+        // ==================== CADENA 5 (3 CAPAS): RECOMPENSAS ====================
+        function openRewardMonthsDrilldown(rewardIndex) {
+            activeRewardIndex = rewardIndex;
+            fetchWithCsrf(`/api/reward-months/?reward_index=${rewardIndex}`)
+                .then(res => res.json())
+                .then(data => {
+                    activeRewardMonthTokens = data.tokens || [];
+                    document.getElementById('mRewardMonthsTitle').innerText = `${data.reward_name} · Últimos 6 Meses`;
+                    document.getElementById('mRewardMonthsSubtitle').innerText =
+                        `Canjes acumulados en el semestre: ${data.total_claims}`;
+
+                    const ctx = document.getElementById('rewardMonthsChart').getContext('2d');
+                    if (rewardMonthsChartInstance) rewardMonthsChartInstance.destroy();
+
+                    rewardMonthsChartInstance = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.labels,
+                            datasets: [{
+                                label: 'Canjes en el Mes (Clic para Capa 3)',
+                                data: data.counts,
+                                borderColor: '#198754',
+                                backgroundColor: 'rgba(25, 135, 84, 0.12)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.25,
+                                pointRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { y: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } },
+                            onClick: (_e, elements) => {
+                                if (elements.length > 0 && activeRewardMonthTokens[elements[0].index]) {
+                                    openRewardMonthUsers(activeRewardIndex, activeRewardMonthTokens[elements[0].index]);
+                                }
+                            }
+                        }
+                    });
+
+                    rewardMonthsModal.show();
+                });
+        }
+
+        function openRewardMonthUsers(rewardIndex, monthToken) {
+            fetchWithCsrf(`/api/reward-month-users/?reward_index=${rewardIndex}&token=${encodeURIComponent(monthToken)}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('mRewardMonthUsersTitle').innerText = `${data.reward_name} (${data.month_token})`;
+                    document.getElementById('mRewardMonthUsersSubtitle').innerText =
+                        data.total_claims > 0
+                            ? `${data.total_claims} canje(s) por estudiante en este mes:`
+                            : 'Sin canjes registrados para este premio en el mes seleccionado.';
+
+                    const ctx = document.getElementById('rewardMonthUsersChart').getContext('2d');
+                    if (rewardMonthUsersChartInstance) rewardMonthUsersChartInstance.destroy();
+
+                    rewardMonthUsersChartInstance = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: data.labels.length > 0 ? data.labels : ['Sin registros'],
+                            datasets: [{
+                                label: 'Canjes por Estudiante',
+                                data: data.counts.length > 0 ? data.counts : [0],
+                                backgroundColor: '#198754',
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { x: { beginAtZero: true, ticks: { precision: 0, maxTicksLimit: 6 } } }
+                        }
+                    });
+
+                    rewardMonthUsersModal.show();
                 });
         }
     </script>

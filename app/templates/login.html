@@ -1,3 +1,4 @@
+{% load static %}
 <!doctype html>
 <html lang="es">
   <head>
@@ -5,30 +6,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>InBalance - Iniciar Sesión</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
     <style>
       body {
         background-color: #f4f7f6;
-        height: 100vh;
+        min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 1.5rem;
       }
       .login-card {
         width: 100%;
         max-width: 400px;
         border: none;
-        border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      }
+      .brand-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background-color: #0f172a;
+        color: #ffffff;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
     </style>
   </head>
   <body>
 
-    <div class="card login-card p-4 bg-white">
+    <div class="card login-card p-4 p-md-5 bg-white">
       <div class="text-center mb-4">
-        <h3 class="fw-bold text-primary">InBalance</h3>
-        <p class="text-muted small">Ingresa tus credenciales para continuar</p>
+        <div class="brand-circle mb-2">IB</div>
+        <h3 class="fw-bold text-dark mb-1">InBalance</h3>
+        <p class="text-muted small mb-0">Ingresa tus credenciales para continuar</p>
       </div>
 
       {% if form.errors %}

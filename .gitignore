@@ -14,6 +14,12 @@ mientorno/
 venv/
 .venv/
 
+# Collected Static Files
+staticfiles/
+
+# Vercel local directory
+.vercel
+
 # Local SQLite database (no utilizado; el proyecto usa exclusivamente AWS MySQL)
 db.sqlite3
 *.sqlite3

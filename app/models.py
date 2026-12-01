@@ -49,3 +49,18 @@ class RewardRedemption(models.Model):
 
     def __str__(self):
         return f"{self.user.username} canjeó {self.get_reward_type_display()}"
+
+
+# 4. Checklist de tareas del usuario
+class Task(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='tasks')
+    title = models.CharField(max_length=200)
+    completed = models.BooleanField(default=False)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ['completed', '-created_at']
+
+    def __str__(self):
+        status = 'Completada' if self.completed else 'Pendiente'
+        return f"{self.user.username}: {self.title} ({status})"

@@ -25,26 +25,51 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-o4449hh6_qsa%7v@h^v7x)qieowiz-5wh7_y#s$wd3t57mzk*&",
+    "DJANGO_SECRET_KEY",
+    os.environ.get(
+        "SECRET_KEY",
+        "django-insecure-o4449hh6_qsa%7v@h^v7x)qieowiz-5wh7_y#s$wd3t57mzk*&",
+    ),
 )
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("1", "true", "yes")
+IS_VERCEL = bool(os.environ.get("VERCEL"))
 
-ALLOWED_HOSTS = ["*", ".vercel.app", "localhost", "127.0.0.1"]
+# SECURITY WARNING: don't run with debug turned on in production!
+_default_debug = "False" if IS_VERCEL else "True"
+_debug_env = os.environ.get("DJANGO_DEBUG", os.environ.get("DEBUG", _default_debug))
+DEBUG = _debug_env.lower() in ("1", "true", "yes")
+
+ALLOWED_HOSTS = [
+    ".vercel.app",
+    "localhost",
+    "127.0.0.1",
+]
+for _env_host in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _val = os.environ.get(_env_host)
+    if _val:
+        _host = _val.replace("https://", "").replace("http://", "").split("/")[0]
+        if _host and _host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_host)
+if os.environ.get("ALLOWED_HOSTS"):
+    for _h in os.environ["ALLOWED_HOSTS"].split(","):
+        _h = _h.strip()
+        if _h and _h not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(_h)
 
 CSRF_TRUSTED_ORIGINS = [
     "https://*.vercel.app",
 ]
-for _vercel_host in (
-    os.environ.get("VERCEL_URL"),
-    os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"),
-):
-    if _vercel_host:
-        _origin = _vercel_host if _vercel_host.startswith("http") else f"https://{_vercel_host}"
+for _env_host in ("VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+    _val = os.environ.get(_env_host)
+    if _val:
+        _origin = _val if _val.startswith(("http://", "https://")) else f"https://{_val}"
         if _origin not in CSRF_TRUSTED_ORIGINS:
             CSRF_TRUSTED_ORIGINS.append(_origin)
+if os.environ.get("CSRF_TRUSTED_ORIGINS"):
+    for _o in os.environ["CSRF_TRUSTED_ORIGINS"].split(","):
+        _o = _o.strip()
+        if _o and _o not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_o)
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 USE_X_FORWARDED_HOST = True
@@ -71,6 +96,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "app.middleware.FriendlyErrorMiddleware",
 ]
 
 ROOT_URLCONF = "Proyecto.urls"
@@ -103,7 +129,7 @@ DATABASES = {
         "NAME": os.environ.get("DB_NAME", "InBalance"),
         "USER": os.environ.get("DB_USER", "ADMIN"),
         "PASSWORD": os.environ.get("DB_PASSWORD", "1234"),
-        "HOST": os.environ.get("DB_HOST", "54.164.42.70"),
+        "HOST": os.environ.get("DB_HOST", "100.59.192.155"),
         "PORT": os.environ.get("DB_PORT", "3306"),
         "CONN_MAX_AGE": 0,
         "CONN_HEALTH_CHECKS": True,
@@ -115,7 +141,6 @@ DATABASES = {
 }
 
 # Sesiones y CSRF respaldados en la base de datos de AWS
-IS_VERCEL = bool(os.environ.get("VERCEL"))
 SESSION_ENGINE = "django.contrib.sessions.backends.db"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
@@ -150,7 +175,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = "en-us"
+LANGUAGE_CODE = "es-cl"
 
 TIME_ZONE = "UTC"
 

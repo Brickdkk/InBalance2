@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.git
+.gitignore
+mientorno/
+venv/
+.venv/
+db.sqlite3
+.DS_Store

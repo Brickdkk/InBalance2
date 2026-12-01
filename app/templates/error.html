@@ -1,0 +1,62 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>InBalance - Ups, hubo un problema</title>
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <style>
+      body {
+        background-color: #f4f7f6;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .error-card {
+        width: 100%;
+        max-width: 460px;
+        border: none;
+        border-radius: 16px;
+        box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08);
+      }
+      .error-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: #fef2f2;
+        color: #dc2626;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card error-card p-4 p-md-5 bg-white text-center">
+      <div class="mb-3">
+        <span class="error-icon">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </span>
+      </div>
+      <h2 class="fw-bold text-dark mb-2">Ups, hubo un problema</h2>
+      <p class="text-muted small mb-4">
+        {{ error_message|default:"Algo no salió como esperábamos. Puedes volver al inicio o intentar nuevamente." }}
+      </p>
+      <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        <a href="{% url 'index' %}" class="btn btn-primary px-4 fw-semibold">
+          <i class="bi bi-house-door me-1"></i> Ir al Inicio
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'user_view' %}" class="btn btn-outline-secondary px-4 fw-semibold">
+          Mi Dashboard
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

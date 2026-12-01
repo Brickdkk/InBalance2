@@ -6,25 +6,41 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>InBalance - Inicio</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
     <style>
       body {
         background-color: #f4f7f6;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
       .card {
         border: none;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        border-radius: 14px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      }
+      .main-content {
+        flex: 1;
+      }
+      .task-row {
+        transition: background-color 0.15s ease;
+      }
+      .task-row:hover {
+        background-color: #f8fafc;
       }
     </style>
   </head>
   <body>
 
     <!-- Navbar -->
-    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom">
-      <div class="container-fluid">
-        <a class="navbar-brand fw-bold text-primary" href="{% url 'index' %}">InBalance</a>
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+      <div class="container-fluid px-4 px-lg-5">
+        <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="{% url 'index' %}">
+          <span class="badge bg-dark rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">IB</span>
+          <span>InBalance</span>
+        </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
@@ -32,39 +48,19 @@
         <div class="collapse navbar-collapse" id="navbarSupportedContent">
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="{% url 'index' %}">Inicio</a>
+              <a class="nav-link active fw-semibold" aria-current="page" href="{% url 'index' %}">Inicio</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="#">Pomodoro</a>
+              <a class="nav-link" href="{% url 'user_view' %}">Pomodoro</a>
             </li>
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Usuario
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="{% url 'user_view' %}">Perfil</a></li>
-
-                <!-- Visibilidad exclusiva para Administradores -->
-                {% if user.is_authenticated and user.is_staff %}
-                  <li><a class="dropdown-item text-danger fw-semibold" href="{% url 'admin_view' %}"><i class="bi bi-shield-lock me-1"></i>Administrador</a></li>
-                {% endif %}
-
-                <li><a class="dropdown-item" href="#">Recursos</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#">Configuración</a></li>
-              </ul>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'user_view' %}#recompensas">Recompensas</a>
             </li>
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                Calendarizacion
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="#">Semanal</a></li>
-                <li><a class="dropdown-item" href="#">Mensual</a></li>
-                <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="#">Administrar</a></li>
-              </ul>
+            {% if user.is_authenticated and user.is_staff %}
+            <li class="nav-item">
+              <a class="nav-link text-danger fw-semibold" href="{% url 'admin_view' %}"><i class="bi bi-shield-lock me-1"></i>Administrador</a>
             </li>
+            {% endif %}
           </ul>
 
           <div class="d-flex align-items-center gap-2">
@@ -82,108 +78,201 @@
       </div>
     </nav>
 
-    <!-- Vista General de Inicio -->
-    <div class="container py-4">
+    <!-- Vista General de Inicio (Full-width) -->
+    <div class="container-fluid px-4 px-lg-5 py-4 main-content">
 
       <!-- Mensajes de feedback -->
       {% if messages %}
         {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          <div class="alert {% if 'error' in message.tags %}alert-danger{% elif 'warning' in message.tags %}alert-warning{% elif 'success' in message.tags %}alert-success{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
             {{ message }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
           </div>
         {% endfor %}
       {% endif %}
 
-      <!-- Cabecera y Botones Principales a User y Admin -->
-      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 bg-white p-4 rounded-3 shadow-sm">
+      <!-- Cabecera y Botones Principales -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 bg-white p-4 rounded-4 shadow-sm">
         <div>
           <h3 class="fw-bold mb-1">Resumen General</h3>
-          <p class="text-muted mb-0">Estado actual de tus hábitos, horarios y progreso en InBalance.</p>
+          <p class="text-muted mb-0">Estado actual de tus hábitos, progreso semanal, tareas y recompensas en InBalance.</p>
         </div>
-        <div class="d-flex gap-2 mt-3 mt-md-0">
-          <a href="{% url 'user_view' %}" class="btn btn-primary px-4">
-            <i class="bi bi-person-circle me-2"></i>Perfil Usuario
+        <div class="d-flex flex-wrap gap-2 mt-3 mt-md-0">
+          <a href="{% url 'user_view' %}" class="btn btn-primary px-4 fw-semibold">
+            <i class="bi bi-play-circle me-2"></i>Iniciar Pomodoro / Perfil
           </a>
-          <!-- Botón sólo visible si es Administrador -->
           {% if user.is_authenticated and user.is_staff %}
-            <a href="{% url 'admin_view' %}" class="btn btn-outline-dark px-4">
+            <a href="{% url 'admin_view' %}" class="btn btn-outline-dark px-4 fw-semibold">
               <i class="bi bi-shield-lock me-2"></i>Administrador
             </a>
           {% endif %}
         </div>
       </div>
 
-      <!-- Tarjetas de Data General -->
+      <!-- FILA 1: 4 Tarjetas KPI Reales -->
       <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-sm-6 col-xl-3">
           <div class="card p-3 h-100">
-            <span class="text-muted small">Hábitos y Consecuencias</span>
-            <h4 class="fw-bold text-success mt-1 mb-1">Riesgo Bajo</h4>
-            <small class="text-muted">80% hábitos cumplidos hoy</small>
+            <span class="text-muted small">Hábitos y Carga</span>
+            <h4 class="fw-bold {% if profile.risk_level == 'high' %}text-danger{% elif profile.risk_level == 'medium' %}text-warning{% else %}text-success{% endif %} mt-1 mb-1">{{ profile.get_risk_level_display }}</h4>
+            <small id="indexTasksPct" class="text-muted">{% if total_tasks_count > 0 %}{{ tasks_pct }}% tareas cumplidas{% else %}Sin tareas registradas{% endif %}</small>
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-sm-6 col-xl-3">
           <div class="card p-3 h-100">
-            <span class="text-muted small">Sesiones Pomodoro</span>
-            <h4 class="fw-bold text-danger mt-1 mb-1">4 Bloques</h4>
-            <small class="text-muted">100 min de enfoque hoy</small>
+            <span class="text-muted small">Sesiones Pomodoro Hoy</span>
+            <h4 class="fw-bold text-danger mt-1 mb-1">{{ today_pomos_count }} Bloques</h4>
+            <small class="text-muted">{{ today_minutes }} min de enfoque hoy</small>
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-sm-6 col-xl-3">
           <div class="card p-3 h-100">
-            <span class="text-muted small">Recordatorios Activos</span>
-            <h4 class="fw-bold text-warning mt-1 mb-1">2 Pendientes</h4>
-            <small class="text-muted">Sin entregas atrasadas</small>
+            <span class="text-muted small">Tareas Pendientes</span>
+            <h4 id="indexPendingTasksCount" class="fw-bold text-warning mt-1 mb-1">{{ pending_tasks_count }} Pendientes</h4>
+            <small id="indexTasksSummary" class="text-muted">{% if total_tasks_count > 0 %}{{ completed_tasks_count }}/{{ total_tasks_count }} completadas{% else %}Agrega una tarea abajo{% endif %}</small>
           </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-sm-6 col-xl-3">
           <div class="card p-3 h-100">
             <span class="text-muted small">Checklist & Rewards</span>
-            <h4 class="fw-bold text-primary mt-1 mb-1">120 XP</h4>
-            <small class="text-muted">5/6 tareas completadas</small>
+            <h4 class="fw-bold text-primary mt-1 mb-1">{{ profile.xp }} XP</h4>
+            <small class="text-muted">Posición #{{ user_rank }} de {{ total_students }} estudiantes</small>
           </div>
         </div>
       </div>
 
-      <!-- Resumen Inferior: Horario del Día y Alertas -->
-      <div class="row g-4">
-        <div class="col-md-7">
-          <div class="card p-4 h-100">
-            <h6 class="fw-bold mb-3"><i class="bi bi-calendar-event text-primary me-2"></i>Horario de Hoy</h6>
-            <ul class="list-group list-group-flush">
-              <li class="list-group-item d-flex justify-content-between px-0">
-                <span>08:30 - 10:00</span>
-                <span class="fw-semibold">Clases / Estudio</span>
-                <span class="badge bg-success-subtle text-success">Completado</span>
-              </li>
-              <li class="list-group-item d-flex justify-content-between px-0">
-                <span>10:15 - 11:45</span>
-                <span class="fw-semibold">Bloque Pomodoro</span>
-                <span class="badge bg-primary-subtle text-primary">En curso</span>
-              </li>
-              <li class="list-group-item d-flex justify-content-between px-0">
-                <span>14:30 - 16:00</span>
-                <span class="fw-semibold">Avance Proyecto</span>
-                <span class="badge bg-secondary-subtle text-secondary">Próximo</span>
-              </li>
-            </ul>
+      <!-- FILA 2: Meta Diaria + Mini Gráfico Semanal + Checklist Rápida -->
+      <div class="row g-4 mb-4">
+        <!-- Meta Diaria y Recompensas Disponibles -->
+        <div class="col-lg-4">
+          <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-bullseye text-primary me-2"></i>Meta Diaria de Enfoque</h6>
+                <span class="badge bg-primary-subtle text-primary">{{ daily_goal_pct }}%</span>
+              </div>
+              <p class="text-muted small mb-2">{{ today_minutes }} / {{ daily_goal_minutes }} minutos completados hoy</p>
+              <div class="progress mb-3" style="height: 10px;">
+                <div class="progress-bar bg-primary" role="progressbar" style="width: {{ daily_goal_pct }}%;"></div>
+              </div>
+
+              <hr class="my-3">
+
+              <h6 class="fw-bold mb-2"><i class="bi bi-gift text-success me-2"></i>Recompensas con tu XP ({{ profile.xp }} XP)</h6>
+              <div class="d-flex flex-column gap-2">
+                {% for item in rewards_catalog %}
+                  <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light small">
+                    <span class="fw-semibold text-dark">{{ item.name }}</span>
+                    {% if item.can_afford %}
+                      <a href="{% url 'user_view' %}#recompensas" class="badge bg-success text-decoration-none">Disponible ({{ item.cost }} XP)</a>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary">{{ item.cost }} XP</span>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <a href="{% url 'user_view' %}" class="btn btn-outline-primary btn-sm w-100 mt-3 fw-semibold">
+              Ir al Temporizador Pomodoro <i class="bi bi-arrow-right ms-1"></i>
+            </a>
           </div>
         </div>
 
-        <div class="col-md-5">
-          <div class="card p-4 h-100">
-            <h6 class="fw-bold mb-3"><i class="bi bi-bell text-warning me-2"></i>Próximos Recordatorios</h6>
-            <div class="p-3 mb-2 bg-light rounded d-flex justify-content-between align-items-center">
-              <span>Subir avance a GitHub</span>
-              <span class="badge bg-danger">Hoy 23:59</span>
+        <!-- Mini Gráfico Semanal -->
+        <div class="col-lg-4">
+          <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-line text-primary me-2"></i>Estudio Esta Semana</h6>
+                <small class="text-muted">Total acumulado: {{ this_week_total }}h</small>
+              </div>
+              <a href="{% url 'user_view' %}" class="small text-decoration-none fw-semibold">Ver detalle</a>
             </div>
-            <div class="p-3 bg-light rounded d-flex justify-content-between align-items-center">
-              <span>Revisión de código</span>
-              <span class="badge bg-warning text-dark">Mañana</span>
+            <div style="position: relative; height: 240px;">
+              <canvas id="indexWeeklyChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Rápida de Tareas (Persistente en BD) -->
+        <div class="col-lg-4">
+          <div class="card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0"><i class="bi bi-check2-square text-success me-2"></i>Checklist Rápida</h6>
+                <span id="indexChecklistCountBadge" class="badge bg-success-subtle text-success">{{ pending_tasks_count }} pendientes</span>
+              </div>
+              <div id="indexTaskList" class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;"></div>
+            </div>
+
+            <div class="input-group input-group-sm mt-3">
+              <input type="text" id="indexNewTaskInput" class="form-control" placeholder="Nueva tarea rápida...">
+              <button type="button" onclick="addIndexTask()" class="btn btn-primary fw-semibold">+ Agregar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILA 3: Top 5 Ranking + Actividad Reciente -->
+      <div class="row g-4">
+        <!-- Top 5 Ranking -->
+        <div class="col-lg-5">
+          <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold mb-0"><i class="bi bi-trophy text-warning me-2"></i>Top 5 Ranking XP</h6>
+              <span class="badge bg-dark">Tu puesto: #{{ user_rank }}</span>
+            </div>
+            <div class="list-group list-group-flush">
+              {% for entry in leaderboard %}
+                <div class="list-group-item d-flex justify-content-between align-items-center px-0 {% if entry.is_me %}bg-primary-subtle rounded px-2{% endif %}">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold text-muted" style="width: 22px;">#{{ entry.rank }}</span>
+                    <span class="fw-semibold">{{ entry.username }} {% if entry.is_me %}<span class="badge bg-primary ms-1">Tú</span>{% endif %}</span>
+                  </div>
+                  <span class="small fw-bold text-primary">{{ entry.xp }} XP · Nv.{{ entry.level }}</span>
+                </div>
+              {% empty %}
+                <p class="text-muted small mb-0">No hay estudiantes registrados aún.</p>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Actividad Reciente -->
+        <div class="col-lg-7">
+          <div class="card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Actividad Reciente</h6>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <p class="small fw-semibold text-muted mb-2">Últimos Pomodoros</p>
+                <div class="d-flex flex-column gap-2">
+                  {% for s in recent_sessions %}
+                    <div class="p-2 bg-light rounded d-flex justify-content-between align-items-center small">
+                      <span>{{ s.completed_at|date:"d/m H:i" }}</span>
+                      <span class="badge bg-primary-subtle text-primary">{{ s.duration_minutes }} min</span>
+                    </div>
+                  {% empty %}
+                    <p class="text-muted small mb-0">Sin sesiones registradas aún.</p>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <p class="small fw-semibold text-muted mb-2">Últimos Canjes</p>
+                <div class="d-flex flex-column gap-2">
+                  {% for r in recent_redemptions %}
+                    <div class="p-2 bg-light rounded d-flex justify-content-between align-items-center small">
+                      <span class="fw-semibold">{{ r.get_reward_type_display }}</span>
+                      <span class="text-muted">{{ r.redeemed_at|date:"d/m H:i" }}</span>
+                    </div>
+                  {% empty %}
+                    <p class="text-muted small mb-0">Sin canjes registrados aún.</p>
+                  {% endfor %}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -191,6 +280,145 @@
 
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <div id="index-data"
+         data-week-hours='{{ this_week_hours_json|safe }}'
+         data-tasks='{{ tasks_json|safe }}'
+         class="d-none"></div>
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script>
+      function getCsrfToken() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+      }
+
+      const dataEl = document.getElementById('index-data');
+      const weekHours = JSON.parse(dataEl.dataset.weekHours || '[0,0,0,0,0,0,0]');
+      let indexTasks = JSON.parse(dataEl.dataset.tasks || '[]');
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function renderIndexTasks() {
+        const list = document.getElementById('indexTaskList');
+        list.innerHTML = '';
+        if (indexTasks.length === 0) {
+          list.innerHTML = '<p class="text-muted small text-center my-4">No tienes tareas pendientes. ¡Agrega una abajo!</p>';
+          return;
+        }
+        indexTasks.forEach(t => {
+          const row = document.createElement('div');
+          row.className = 'task-row d-flex align-items-center justify-content-between p-2 rounded border';
+          row.innerHTML = `
+            <div class="form-check mb-0 d-flex align-items-center gap-2">
+              <input class="form-check-input mt-0" type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleIndexTask(${t.id})">
+              <span class="small ${t.completed ? 'text-decoration-line-through text-muted' : 'fw-semibold text-dark'}">${escapeHtml(t.title)}</span>
+            </div>
+            <button type="button" class="btn btn-link btn-sm text-danger p-0" onclick="deleteIndexTask(${t.id})" title="Eliminar">
+              <i class="bi bi-trash"></i>
+            </button>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      function updateIndexTaskCounters() {
+        const total = indexTasks.length;
+        const completed = indexTasks.filter(t => t.completed).length;
+        const pending = total - completed;
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        document.getElementById('indexPendingTasksCount').innerText = `${pending} Pendientes`;
+        document.getElementById('indexChecklistCountBadge').innerText = `${pending} pendientes`;
+        document.getElementById('indexTasksSummary').innerText = total > 0 ? `${completed}/${total} completadas` : 'Agrega una tarea abajo';
+        document.getElementById('indexTasksPct').innerText = total > 0 ? `${pct}% tareas cumplidas` : 'Sin tareas registradas';
+      }
+
+      async function toggleIndexTask(id) {
+        const res = await fetch(`/api/tasks/${id}/toggle/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrfToken() }
+        });
+        if (res.ok) {
+          const updated = await res.json();
+          indexTasks = indexTasks.map(t => t.id === id ? updated : t);
+          renderIndexTasks();
+          updateIndexTaskCounters();
+        }
+      }
+
+      async function deleteIndexTask(id) {
+        const res = await fetch(`/api/tasks/${id}/delete/`, {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCsrfToken() }
+        });
+        if (res.ok) {
+          indexTasks = indexTasks.filter(t => t.id !== id);
+          renderIndexTasks();
+          updateIndexTaskCounters();
+        }
+      }
+
+      async function addIndexTask() {
+        const input = document.getElementById('indexNewTaskInput');
+        const title = input.value.trim();
+        if (!title) return;
+        const res = await fetch('/api/tasks/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+          },
+          body: JSON.stringify({ title })
+        });
+        if (res.ok) {
+          const created = await res.json();
+          indexTasks.unshift(created);
+          input.value = '';
+          renderIndexTasks();
+          updateIndexTaskCounters();
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderIndexTasks();
+        updateIndexTaskCounters();
+
+        const input = document.getElementById('indexNewTaskInput');
+        if (input) {
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addIndexTask();
+            }
+          });
+        }
+
+        const ctx = document.getElementById('indexWeeklyChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+            datasets: [{
+              label: 'Horas',
+              data: weekHours,
+              backgroundColor: 'rgba(13, 110, 253, 0.75)',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, suggestedMax: 3 }
+            }
+          }
+        });
+      });
+    </script>
   </body>
 </html>
