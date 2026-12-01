@@ -129,7 +129,7 @@ DATABASES = {
         "NAME": os.environ.get("DB_NAME", "InBalance"),
         "USER": os.environ.get("DB_USER", "ADMIN"),
         "PASSWORD": os.environ.get("DB_PASSWORD", "1234"),
-        "HOST": os.environ.get("DB_HOST", "100.59.192.155"),
+        "HOST": os.environ.get("DB_HOST", "54.174.7.233"),
         "PORT": os.environ.get("DB_PORT", "3306"),
         "CONN_MAX_AGE": 0,
         "CONN_HEALTH_CHECKS": True,
